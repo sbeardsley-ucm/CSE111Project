@@ -1,17 +1,5 @@
--- ============================================================================
--- Comprehensive Dining Archiver: triggers and views
--- Run AFTER seed.sql. If these existed while the seed loaded, every seeded
--- order item would lower stock and every seeded delivery would raise it.
--- ============================================================================
-
 PRAGMA foreign_keys = ON;
 
--- ----------------------------------------------------------------------------
--- Trigger 1: restock on delivery
--- Adds the delivered quantity to the ingredient's stock, then makes available
--- again any unavailable dish that uses this ingredient and now has enough of
--- every ingredient for at least one serving.
--- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS trg_AfterDeliveryInsert;
 
 CREATE TRIGGER trg_AfterDeliveryInsert
@@ -36,11 +24,7 @@ BEGIN
       );
 END;
 
--- ----------------------------------------------------------------------------
--- Trigger 2: use ingredients when a dish is added to an order
--- Subtracts the recipe amounts (times the quantity ordered) from stock, then
--- marks unavailable any dish that no longer has enough of an ingredient.
--- ----------------------------------------------------------------------------
+
 DROP TRIGGER IF EXISTS trg_OrderItem_UseIngredients;
 
 CREATE TRIGGER trg_OrderItem_UseIngredients
@@ -70,11 +54,7 @@ BEGIN
       );
 END;
 
--- ----------------------------------------------------------------------------
--- View 1: dish cost and margin
--- Ingredient cost per serving uses each ingredient's average delivery cost.
--- LEFT JOIN keeps dishes that have no recipe yet (cost 0).
--- ----------------------------------------------------------------------------
+
 DROP VIEW IF EXISTS View_DishCost;
 
 CREATE VIEW View_DishCost AS
@@ -95,10 +75,7 @@ LEFT JOIN (
 ) C ON MI.ingredient_id = C.ingredient_id
 GROUP BY M.item_id, M.name, M.category, M.price;
 
--- ----------------------------------------------------------------------------
--- View 2: ingredient stock status
--- Labels each ingredient OUT, LOW, or OK and counts the dishes that use it.
--- ----------------------------------------------------------------------------
+
 DROP VIEW IF EXISTS v_IngredientStockStatus;
 
 CREATE VIEW v_IngredientStockStatus AS

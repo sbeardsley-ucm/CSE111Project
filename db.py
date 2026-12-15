@@ -21,8 +21,7 @@ CATEGORIES = ["appetizer", "entree", "dessert", "drink"]
 ROLES = ["server", "chef", "manager"]
 PAYMENT_METHODS = ["cash", "card", "gift_card"]
 
-# Tables and views the "Browse data" page may show. Table names cannot be
-# passed as "?" parameters, so only names in this list are ever queried.
+
 BROWSABLE = {
     "Employees": "Employee",
     "Menu items": "MenuItem",
@@ -41,10 +40,6 @@ BROWSABLE = {
 class DBError(Exception):
     """An error with a message that is safe to show to the user."""
 
-
-# ----------------------------------------------------------------------------
-# Connection helpers
-# ----------------------------------------------------------------------------
 
 def _now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -127,10 +122,6 @@ def _clean(text):
     text = (text or "").strip()
     return text or None
 
-
-# ----------------------------------------------------------------------------
-# Lookups used to fill dropdowns
-# ----------------------------------------------------------------------------
 
 def list_employees(role=None, active_only=True):
     return _rows(
@@ -220,10 +211,6 @@ def activity_date_range():
     hi = date.fromisoformat(row["hi"]) if row["hi"] else today
     return lo, max(hi, today)
 
-
-# ----------------------------------------------------------------------------
-# Server operations
-# ----------------------------------------------------------------------------
 
 def _require_active_order(conn, order_id):
     order = conn.execute(
@@ -396,10 +383,6 @@ def void_order(order_id):
         )
 
 
-# ----------------------------------------------------------------------------
-# Chef operations
-# ----------------------------------------------------------------------------
-
 def stock_status(problems_only=False):
     """Every ingredient labeled OUT, LOW or OK (uses the stock status view)."""
     return _df(
@@ -492,10 +475,6 @@ def recipe(item_id):
         (item_id,),
     )
 
-
-# ----------------------------------------------------------------------------
-# Manager reports
-# ----------------------------------------------------------------------------
 
 def sales_summary(start, end):
     return _rows(
@@ -683,10 +662,6 @@ def never_ordered():
     )
 
 
-# ----------------------------------------------------------------------------
-# Manager changes
-# ----------------------------------------------------------------------------
-
 def menu_table():
     return _df(
         """
@@ -848,10 +823,6 @@ def set_reorder_level(ingredient_id, level):
         conn.execute("UPDATE Ingredient SET reorder_level = ? WHERE ingredient_id = ?",
                      (level, ingredient_id))
 
-
-# ----------------------------------------------------------------------------
-# Browse
-# ----------------------------------------------------------------------------
 
 def browse(label):
     """Show a whole table or view. Only names in BROWSABLE are allowed."""

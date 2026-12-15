@@ -1,17 +1,7 @@
--- ============================================================================
--- Comprehensive Dining Archiver: seed data
--- Run AFTER the schema reset file, on an empty set of tables.
--- Covers one week of service (2026-11-02 to 2026-11-08).
--- ============================================================================
-
 PRAGMA foreign_keys = ON;
 
 BEGIN TRANSACTION;
 
--- ----------------------------------------------------------------------------
--- Employee (10 rows)
--- 7 has no orders yet (new hire); 10 is inactive.
--- ----------------------------------------------------------------------------
 INSERT INTO Employee (employee_id, name, role, hourly_wage, hire_date, is_active) VALUES
 (1,  'Maria Lopez',    'manager', 28.50, '2022-03-14', 1),
 (2,  'James Carter',   'manager', 27.00, '2023-01-09', 1),
@@ -24,10 +14,7 @@ INSERT INTO Employee (employee_id, name, role, hourly_wage, hire_date, is_active
 (9,  'Priya Patel',    'chef',    21.00, '2024-08-19', 1),
 (10, 'Kevin O''Brien', 'server',  16.00, '2023-11-03', 0);
 
--- ----------------------------------------------------------------------------
--- MenuItem (20 rows)
--- 19 is unavailable and never ordered; 20 is available but never ordered.
--- ----------------------------------------------------------------------------
+
 INSERT INTO MenuItem (item_id, name, category, price, is_available) VALUES
 (1,  'Garlic Bread',             'appetizer',  6.50, 1),
 (2,  'Caesar Salad',             'appetizer',  9.00, 1),
@@ -50,11 +37,7 @@ INSERT INTO MenuItem (item_id, name, category, price, is_available) VALUES
 (19, 'Lobster Ravioli',          'entree',    26.00, 0),
 (20, 'Tiramisu',                 'dessert',    8.50, 1);
 
--- ----------------------------------------------------------------------------
--- Ingredient (30 rows)
--- At or below reorder level: 3, 15, 18, 28, 30.
--- 29 is in no recipe; 29 and 30 have never been delivered.
--- ----------------------------------------------------------------------------
+
 INSERT INTO Ingredient (ingredient_id, name, unit, stock_qty, reorder_level) VALUES
 (1,  'Ground Beef',            'lb',    40, 15),
 (2,  'Chicken Breast',         'lb',    35, 15),
@@ -87,10 +70,7 @@ INSERT INTO Ingredient (ingredient_id, name, unit, stock_qty, reorder_level) VAL
 (29, 'Truffle Oil',            'oz',     6,  2),
 (30, 'Lobster Meat',           'lb',     0,  3);
 
--- ----------------------------------------------------------------------------
--- Supplier (6 rows)
--- 6 has no deliveries and no email on file.
--- ----------------------------------------------------------------------------
+
 INSERT INTO Supplier (supplier_id, name, phone, email) VALUES
 (1, 'Valley Fresh Produce',  '209-555-0101', 'orders@valleyfresh.com'),
 (2, 'Central Coast Meats',   '209-555-0102', 'sales@ccmeats.com'),
@@ -99,10 +79,7 @@ INSERT INTO Supplier (supplier_id, name, phone, email) VALUES
 (5, 'Sierra Dry Goods',      '209-555-0105', 'hello@sierradrygoods.com'),
 (6, 'Bay Specialty Imports', '209-555-0106', NULL);
 
--- ----------------------------------------------------------------------------
--- Orders (40 rows)
--- 34 paid, 2 voided (10, 26), 2 served (37, 38), 2 open (39, 40).
--- ----------------------------------------------------------------------------
+
 INSERT INTO Orders (order_id, employee_id, table_number, opened_at, closed_at, status) VALUES
 -- Monday 2026-11-02
 (1,  3, 4, '2026-11-02 11:45:00', '2026-11-02 12:30:00', 'paid'),
@@ -152,11 +129,7 @@ INSERT INTO Orders (order_id, employee_id, table_number, opened_at, closed_at, s
 (39, 3, 6, '2026-11-08 19:10:00', NULL,                  'open'),
 (40, 5, 2, '2026-11-08 19:20:00', NULL,                  'open');
 
--- ----------------------------------------------------------------------------
--- OrderItem (121 rows)
--- unit_price is the price at order time. The cheeseburger (item 5) was 13.00
--- until 2026-11-05, so orders 1, 7, and 12 differ from the current menu price.
--- ----------------------------------------------------------------------------
+
 INSERT INTO OrderItem (order_id, item_id, quantity, unit_price, notes) VALUES
 (1,  5,  2, 13.00, 'one no tomato'),
 (1,  16, 2,  3.50, NULL),
@@ -280,11 +253,7 @@ INSERT INTO OrderItem (order_id, item_id, quantity, unit_price, notes) VALUES
 (40, 12, 1, 13.00, NULL),
 (40, 3,  1,  7.50, NULL);
 
--- ----------------------------------------------------------------------------
--- Payment (37 rows)
--- One or more per paid order; amounts add up to that order's item total.
--- Split checks: orders 4, 23, and 30. Voided, served, and open orders have none.
--- ----------------------------------------------------------------------------
+
 INSERT INTO Payment (payment_id, order_id, amount, method, tip, paid_at) VALUES
 (1,  1,  33.00, 'card',       6.00, '2026-11-02 12:30:00'),
 (2,  2,  30.00, 'cash',       5.00, '2026-11-02 12:55:00'),
@@ -324,10 +293,7 @@ INSERT INTO Payment (payment_id, order_id, amount, method, tip, paid_at) VALUES
 (36, 35, 34.50, 'cash',       5.00, '2026-11-08 13:25:00'),
 (37, 36, 71.50, 'card',      14.00, '2026-11-08 19:15:00');
 
--- ----------------------------------------------------------------------------
--- MenuItemIngredient (67 rows): the recipe for each menu item.
--- qty_used is per single serving, in the ingredient's unit.
--- ----------------------------------------------------------------------------
+
 INSERT INTO MenuItemIngredient (item_id, ingredient_id, qty_used) VALUES
 -- Garlic Bread
 (1,  9,  0.50), (1,  16, 0.25), (1,  17, 0.10), (1,  12, 0.05),
@@ -370,11 +336,7 @@ INSERT INTO MenuItemIngredient (item_id, ingredient_id, qty_used) VALUES
 -- Tiramisu
 (20, 20, 0.20), (20, 25, 0.05), (20, 26, 0.10), (20, 21, 0.05);
 
--- ----------------------------------------------------------------------------
--- Delivery (38 rows)
--- Several ingredients arrive from two suppliers at different costs
--- (butter, mozzarella, parmesan, olive oil), and some are restocked mid-week.
--- ----------------------------------------------------------------------------
+
 INSERT INTO Delivery (delivery_id, supplier_id, ingredient_id, quantity, unit_cost, received_at) VALUES
 -- Opening stock, week of 2026-10-26
 (1,  2, 1,   50,  4.80, '2026-10-26 07:30:00'),
