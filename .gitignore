@@ -1,0 +1,15 @@
+# Python virtual environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Generated database (rebuild with: python scripts/reset_db.py)
+database/*.sqlite3
+database/*.sqlite3-journal
+
+# Files Windows adds when copying downloads into WSL
+*:Zone.Identifier
+
+# OS clutter
+.DS_Store
+Thumbs.db
